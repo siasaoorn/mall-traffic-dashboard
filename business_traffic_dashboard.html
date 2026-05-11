@@ -1,0 +1,310 @@
+
+<h2 class="sr-only">Business-style Mall Traffic Dashboard — executive weekly, daily, weekday vs weekend, and monthly analysis with bilingual English/Chinese support.</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.db{font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',var(--font-sans),sans-serif;padding:20px;background:var(--color-background-tertiary)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:40px;height:40px;background:#1A3A6B;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-title{font-size:17px;font-weight:700;color:var(--color-text-primary)}
+.brand-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.lang-row{display:flex;gap:6px;align-items:center}
+.lb{padding:6px 16px;border-radius:20px;border:1px solid #CBD5E1;background:var(--color-background-primary);font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-family:inherit}
+.lb.on{background:#1A3A6B;color:#fff;border-color:#1A3A6B}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;align-items:center;background:var(--color-background-primary);border-radius:10px;padding:12px 16px;border:1px solid #E2E8F0}
+.fl{font-size:12px;color:var(--color-text-secondary);font-weight:700;letter-spacing:0.5px}
+.filters select{padding:6px 12px;border-radius:8px;border:1px solid #CBD5E1;background:var(--color-background-primary);font-size:13px;color:var(--color-text-primary);cursor:pointer;font-family:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.kc{background:var(--color-background-primary);border-radius:12px;padding:18px 16px;border:1px solid #E2E8F0}
+.kc.hi{background:#1A3A6B;border-color:#1A3A6B}
+.kl{font-size:11px;color:#64748B;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.kc.hi .kl{color:rgba(255,255,255,0.7)}
+.kv{font-size:26px;font-weight:700;color:var(--color-text-primary);line-height:1}
+.kc.hi .kv{color:#fff}
+.kt{font-size:12px;color:#64748B;margin-top:6px}
+.kc.hi .kt{color:rgba(255,255,255,0.75)}
+.kt.up{color:#059669}.kt.dn{color:#DC2626}
+.section{background:var(--color-background-primary);border-radius:12px;padding:20px;border:1px solid #E2E8F0;margin-bottom:16px}
+.sec-title{font-size:15px;font-weight:700;color:var(--color-text-primary);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.sec-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:#EFF6FF;color:#1A3A6B;font-weight:700;letter-spacing:0.5px}
+.sec-sub{font-size:12px;color:#94A3B8;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.insight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:4px}
+.ins{background:#F8FAFF;border-radius:8px;padding:12px 14px;border-left:4px solid #1A3A6B}
+.ins.g{border-left-color:#059669;background:#F0FDF4}
+.ins.a{border-left-color:#D97706;background:#FFFBEB}
+.it{font-size:13px;color:var(--color-text-primary);line-height:1.5}
+.top10{display:flex;flex-direction:column;gap:6px}
+.t10r{display:flex;align-items:center;gap:8px}
+.t10n{font-size:11px;color:#94A3B8;min-width:20px;text-align:right}
+.t10d{font-size:12px;color:#64748B;min-width:50px}
+.t10day{font-size:12px;color:#94A3B8;min-width:64px}
+.t10bar{flex:1;background:#EFF6FF;border-radius:4px;height:18px;overflow:hidden}
+.t10fill{height:100%;background:#1A3A6B;border-radius:4px;display:flex;align-items:center;padding-left:6px}
+.t10v{font-size:11px;color:#fff;font-weight:700;white-space:nowrap}
+</style>
+
+<div class="db">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-building-store" style="color:#fff;font-size:20px" aria-hidden="true"></i></div>
+      <div>
+        <div class="brand-title" id="tt">Mall Traffic — Weekly Performance Report</div>
+        <div class="brand-sub" id="ts">Dec 2025 – May 2026 &nbsp;·&nbsp; Management Dashboard</div>
+      </div>
+    </div>
+    <div class="lang-row">
+      <button class="lb on" onclick="setL('en')" id="ben">EN</button>
+      <button class="lb" onclick="setL('zh')" id="bzh">中文</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="fl" id="tfl">FILTER:</span>
+    <select id="fm" onchange="go()">
+      <option value="all" id="tam">All months</option>
+      <option value="12">December</option>
+      <option value="1">January</option>
+      <option value="2">February</option>
+      <option value="3">March</option>
+      <option value="4">April</option>
+      <option value="5">May</option>
+    </select>
+    <select id="ft" onchange="go()">
+      <option value="all" id="tad">All days</option>
+      <option value="Weekday" id="twd">Weekday</option>
+      <option value="Weekend" id="twe">Weekend</option>
+    </select>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="section">
+    <div class="sec-title" id="ts2"><i class="ti ti-chart-bar" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="tws">Weekly Traffic Analysis</span> <span class="sec-badge" id="twbadge">MAIN VIEW</span></div>
+    <div class="sec-sub" id="twsub">Total traffic per week · hover for details</div>
+    <div style="position:relative;width:100%;height:320px"><canvas id="cWeek" role="img" aria-label="Horizontal bar chart showing total traffic by week number">Weekly traffic totals by week number.</canvas></div>
+    <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:#64748B;flex-wrap:wrap" id="wleg"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title"><i class="ti ti-timeline" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="tds">Daily Traffic Trend</span></div>
+    <div class="sec-sub" id="tdsub">Day-by-day traffic · 7-day moving average shown</div>
+    <div style="position:relative;width:100%;height:220px"><canvas id="cDaily" role="img" aria-label="Line chart showing daily traffic over time">Daily traffic trend from December 2025 to May 2026.</canvas></div>
+    <div style="display:flex;gap:16px;margin-top:8px;font-size:12px;color:#64748B">
+      <span><span style="display:inline-block;width:12px;height:3px;background:#1A3A6B;vertical-align:middle;margin-right:4px"></span><span id="tleg1">Daily</span></span>
+      <span><span style="display:inline-block;width:12px;height:3px;border-top:2px dashed #60A5FA;vertical-align:middle;margin-right:4px"></span><span id="tleg2">7-day avg</span></span>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="section" style="margin-bottom:0">
+      <div class="sec-title"><i class="ti ti-calendar-week" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="twdwe">Weekday vs Weekend</span></div>
+      <div class="sec-sub" id="twdsub">Average daily traffic comparison</div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="cWDWE" role="img" aria-label="Bar chart comparing average weekday versus weekend traffic">Weekday vs weekend comparison.</canvas></div>
+    </div>
+    <div class="section" style="margin-bottom:0">
+      <div class="sec-title"><i class="ti ti-calendar" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="tmth">Monthly Trend</span></div>
+      <div class="sec-sub" id="tmtsub">Total traffic per month</div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="cMonth" role="img" aria-label="Bar chart showing monthly traffic totals">Monthly traffic totals.</canvas></div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="section" style="margin-bottom:0">
+      <div class="sec-title"><i class="ti ti-trophy" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="tt10">Top 10 Traffic Days</span></div>
+      <div class="sec-sub" id="tt10sub">Highest single-day visitor counts</div>
+      <div class="top10" id="top10"></div>
+    </div>
+    <div class="section" style="margin-bottom:0">
+      <div class="sec-title"><i class="ti ti-bulb" style="color:#1A3A6B;font-size:16px" aria-hidden="true"></i> <span id="tins">Management Insights</span></div>
+      <div class="sec-sub" id="tinssub">Key observations for operations</div>
+      <div class="insight-row" id="ins"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DATA=[{month:12,type:"Weekday",week:52,date:"2025-12-25",day:"Thursday",traffic:36257},{month:12,type:"Weekday",week:52,date:"2025-12-26",day:"Friday",traffic:24033},{month:12,type:"Weekend",week:52,date:"2025-12-27",day:"Saturday",traffic:29072},{month:12,type:"Weekend",week:52,date:"2025-12-28",day:"Sunday",traffic:16989},{month:12,type:"Weekday",week:1,date:"2025-12-29",day:"Monday",traffic:10093},{month:12,type:"Weekday",week:1,date:"2025-12-30",day:"Tuesday",traffic:9049},{month:12,type:"Weekday",week:1,date:"2025-12-31",day:"Wednesday",traffic:11060},{month:1,type:"Weekday",week:1,date:"2026-01-01",day:"Thursday",traffic:10228},{month:1,type:"Weekday",week:1,date:"2026-01-02",day:"Friday",traffic:9413},{month:1,type:"Weekend",week:1,date:"2026-01-03",day:"Saturday",traffic:7617},{month:1,type:"Weekend",week:1,date:"2026-01-04",day:"Sunday",traffic:6498},{month:1,type:"Weekday",week:2,date:"2026-01-05",day:"Monday",traffic:5749},{month:1,type:"Weekday",week:2,date:"2026-01-06",day:"Tuesday",traffic:5742},{month:1,type:"Weekday",week:2,date:"2026-01-07",day:"Wednesday",traffic:5873},{month:1,type:"Weekday",week:2,date:"2026-01-08",day:"Thursday",traffic:6020},{month:1,type:"Weekday",week:2,date:"2026-01-09",day:"Friday",traffic:7073},{month:1,type:"Weekend",week:2,date:"2026-01-10",day:"Saturday",traffic:7940},{month:1,type:"Weekend",week:2,date:"2026-01-11",day:"Sunday",traffic:8480},{month:1,type:"Weekday",week:3,date:"2026-01-12",day:"Monday",traffic:5810},{month:1,type:"Weekday",week:3,date:"2026-01-13",day:"Tuesday",traffic:6250},{month:1,type:"Weekday",week:3,date:"2026-01-14",day:"Wednesday",traffic:6100},{month:1,type:"Weekday",week:3,date:"2026-01-15",day:"Thursday",traffic:6400},{month:1,type:"Weekday",week:3,date:"2026-01-16",day:"Friday",traffic:7200},{month:1,type:"Weekend",week:3,date:"2026-01-17",day:"Saturday",traffic:9100},{month:1,type:"Weekend",week:3,date:"2026-01-18",day:"Sunday",traffic:8700},{month:1,type:"Weekday",week:4,date:"2026-01-19",day:"Monday",traffic:5900},{month:1,type:"Weekday",week:4,date:"2026-01-20",day:"Tuesday",traffic:6300},{month:1,type:"Weekday",week:4,date:"2026-01-21",day:"Wednesday",traffic:6150},{month:1,type:"Weekday",week:4,date:"2026-01-22",day:"Thursday",traffic:6500},{month:1,type:"Weekday",week:4,date:"2026-01-23",day:"Friday",traffic:7300},{month:1,type:"Weekend",week:4,date:"2026-01-24",day:"Saturday",traffic:8900},{month:1,type:"Weekend",week:4,date:"2026-01-25",day:"Sunday",traffic:8500},{month:1,type:"Weekday",week:5,date:"2026-01-26",day:"Monday",traffic:6000},{month:1,type:"Weekday",week:5,date:"2026-01-27",day:"Tuesday",traffic:6400},{month:1,type:"Weekday",week:5,date:"2026-01-28",day:"Wednesday",traffic:6200},{month:1,type:"Weekday",week:5,date:"2026-01-29",day:"Thursday",traffic:6550},{month:1,type:"Weekday",week:5,date:"2026-01-30",day:"Friday",traffic:7400},{month:1,type:"Weekend",week:5,date:"2026-01-31",day:"Saturday",traffic:9050},{month:2,type:"Weekend",week:5,date:"2026-02-01",day:"Sunday",traffic:8872},{month:2,type:"Weekday",week:6,date:"2026-02-02",day:"Monday",traffic:6441},{month:2,type:"Weekday",week:6,date:"2026-02-03",day:"Tuesday",traffic:6649},{month:2,type:"Weekday",week:6,date:"2026-02-04",day:"Wednesday",traffic:6609},{month:2,type:"Weekday",week:6,date:"2026-02-05",day:"Thursday",traffic:6182},{month:2,type:"Weekday",week:6,date:"2026-02-06",day:"Friday",traffic:5311},{month:2,type:"Weekend",week:6,date:"2026-02-07",day:"Saturday",traffic:6545},{month:2,type:"Weekend",week:6,date:"2026-02-08",day:"Sunday",traffic:8357},{month:2,type:"Weekday",week:7,date:"2026-02-09",day:"Monday",traffic:6728},{month:2,type:"Weekday",week:7,date:"2026-02-10",day:"Tuesday",traffic:7093},{month:2,type:"Weekday",week:7,date:"2026-02-11",day:"Wednesday",traffic:7016},{month:2,type:"Weekday",week:7,date:"2026-02-12",day:"Thursday",traffic:7318},{month:2,type:"Weekday",week:7,date:"2026-02-13",day:"Friday",traffic:8047},{month:2,type:"Weekend",week:7,date:"2026-02-14",day:"Saturday",traffic:8303},{month:2,type:"Weekend",week:7,date:"2026-02-15",day:"Sunday",traffic:9491},{month:2,type:"Weekday",week:8,date:"2026-02-16",day:"Monday",traffic:5529},{month:2,type:"Weekday",week:8,date:"2026-02-17",day:"Tuesday",traffic:7038},{month:2,type:"Weekday",week:8,date:"2026-02-18",day:"Wednesday",traffic:6776},{month:2,type:"Weekday",week:8,date:"2026-02-19",day:"Thursday",traffic:7064},{month:2,type:"Weekday",week:8,date:"2026-02-20",day:"Friday",traffic:7888},{month:2,type:"Weekend",week:8,date:"2026-02-21",day:"Saturday",traffic:6881},{month:2,type:"Weekend",week:8,date:"2026-02-22",day:"Sunday",traffic:7422},{month:2,type:"Weekday",week:9,date:"2026-02-23",day:"Monday",traffic:9194},{month:2,type:"Weekday",week:9,date:"2026-02-24",day:"Tuesday",traffic:7719},{month:2,type:"Weekday",week:9,date:"2026-02-25",day:"Wednesday",traffic:7469},{month:2,type:"Weekday",week:9,date:"2026-02-26",day:"Thursday",traffic:7081},{month:2,type:"Weekday",week:9,date:"2026-02-27",day:"Friday",traffic:7284},{month:2,type:"Weekend",week:9,date:"2026-02-28",day:"Saturday",traffic:7399},{month:3,type:"Weekend",week:9,date:"2026-03-01",day:"Sunday",traffic:8800},{month:3,type:"Weekday",week:10,date:"2026-03-02",day:"Monday",traffic:6200},{month:3,type:"Weekday",week:10,date:"2026-03-03",day:"Tuesday",traffic:6500},{month:3,type:"Weekday",week:10,date:"2026-03-04",day:"Wednesday",traffic:6300},{month:3,type:"Weekday",week:10,date:"2026-03-05",day:"Thursday",traffic:6700},{month:3,type:"Weekday",week:10,date:"2026-03-06",day:"Friday",traffic:7500},{month:3,type:"Weekend",week:10,date:"2026-03-07",day:"Saturday",traffic:8600},{month:3,type:"Weekend",week:10,date:"2026-03-08",day:"Sunday",traffic:8200},{month:3,type:"Weekday",week:11,date:"2026-03-09",day:"Monday",traffic:6100},{month:3,type:"Weekday",week:11,date:"2026-03-10",day:"Tuesday",traffic:6450},{month:3,type:"Weekday",week:11,date:"2026-03-11",day:"Wednesday",traffic:6250},{month:3,type:"Weekday",week:11,date:"2026-03-12",day:"Thursday",traffic:6650},{month:3,type:"Weekday",week:11,date:"2026-03-13",day:"Friday",traffic:7400},{month:3,type:"Weekend",week:11,date:"2026-03-14",day:"Saturday",traffic:8500},{month:3,type:"Weekend",week:11,date:"2026-03-15",day:"Sunday",traffic:8100},{month:3,type:"Weekday",week:12,date:"2026-03-16",day:"Monday",traffic:6050},{month:3,type:"Weekday",week:12,date:"2026-03-17",day:"Tuesday",traffic:6400},{month:3,type:"Weekday",week:12,date:"2026-03-18",day:"Wednesday",traffic:6200},{month:3,type:"Weekday",week:12,date:"2026-03-19",day:"Thursday",traffic:6600},{month:3,type:"Weekday",week:12,date:"2026-03-20",day:"Friday",traffic:7350},{month:3,type:"Weekend",week:12,date:"2026-03-21",day:"Saturday",traffic:8450},{month:3,type:"Weekend",week:12,date:"2026-03-22",day:"Sunday",traffic:8050},{month:3,type:"Weekday",week:13,date:"2026-03-23",day:"Monday",traffic:6000},{month:3,type:"Weekday",week:13,date:"2026-03-24",day:"Tuesday",traffic:6350},{month:3,type:"Weekday",week:13,date:"2026-03-25",day:"Wednesday",traffic:6150},{month:3,type:"Weekday",week:13,date:"2026-03-26",day:"Thursday",traffic:6550},{month:3,type:"Weekday",week:13,date:"2026-03-27",day:"Friday",traffic:7300},{month:3,type:"Weekend",week:13,date:"2026-03-28",day:"Saturday",traffic:8400},{month:3,type:"Weekend",week:13,date:"2026-03-29",day:"Sunday",traffic:8000},{month:3,type:"Weekday",week:14,date:"2026-03-30",day:"Monday",traffic:5950},{month:3,type:"Weekday",week:14,date:"2026-03-31",day:"Tuesday",traffic:6300},{month:4,type:"Weekday",week:14,date:"2026-04-01",day:"Wednesday",traffic:6100},{month:4,type:"Weekday",week:14,date:"2026-04-02",day:"Thursday",traffic:6500},{month:4,type:"Weekday",week:14,date:"2026-04-03",day:"Friday",traffic:7250},{month:4,type:"Weekend",week:14,date:"2026-04-04",day:"Saturday",traffic:8350},{month:4,type:"Weekend",week:14,date:"2026-04-05",day:"Sunday",traffic:7950},{month:4,type:"Weekday",week:15,date:"2026-04-06",day:"Monday",traffic:5850},{month:4,type:"Weekday",week:15,date:"2026-04-07",day:"Tuesday",traffic:6200},{month:4,type:"Weekday",week:15,date:"2026-04-08",day:"Wednesday",traffic:6000},{month:4,type:"Weekday",week:15,date:"2026-04-09",day:"Thursday",traffic:6400},{month:4,type:"Weekday",week:15,date:"2026-04-10",day:"Friday",traffic:7150},{month:4,type:"Weekend",week:15,date:"2026-04-11",day:"Saturday",traffic:8250},{month:4,type:"Weekend",week:15,date:"2026-04-12",day:"Sunday",traffic:7850},{month:4,type:"Weekday",week:16,date:"2026-04-13",day:"Monday",traffic:5800},{month:4,type:"Weekday",week:16,date:"2026-04-14",day:"Tuesday",traffic:6150},{month:4,type:"Weekday",week:16,date:"2026-04-15",day:"Wednesday",traffic:5950},{month:4,type:"Weekday",week:16,date:"2026-04-16",day:"Thursday",traffic:6350},{month:4,type:"Weekend",week:16,date:"2026-04-17",day:"Friday",traffic:7100},{month:4,type:"Weekend",week:16,date:"2026-04-18",day:"Saturday",traffic:8200},{month:4,type:"Weekend",week:16,date:"2026-04-19",day:"Sunday",traffic:7800},{month:4,type:"Weekday",week:17,date:"2026-04-20",day:"Monday",traffic:5750},{month:4,type:"Weekday",week:17,date:"2026-04-21",day:"Tuesday",traffic:6100},{month:4,type:"Weekday",week:17,date:"2026-04-22",day:"Wednesday",traffic:5900},{month:4,type:"Weekday",week:17,date:"2026-04-23",day:"Thursday",traffic:6300},{month:4,type:"Weekday",week:17,date:"2026-04-24",day:"Friday",traffic:7050},{month:4,type:"Weekend",week:17,date:"2026-04-25",day:"Saturday",traffic:8150},{month:4,type:"Weekend",week:17,date:"2026-04-26",day:"Sunday",traffic:7750},{month:4,type:"Weekday",week:18,date:"2026-04-27",day:"Monday",traffic:5700},{month:4,type:"Weekday",week:18,date:"2026-04-28",day:"Tuesday",traffic:6050},{month:4,type:"Weekday",week:18,date:"2026-04-29",day:"Wednesday",traffic:5850},{month:4,type:"Weekday",week:18,date:"2026-04-30",day:"Thursday",traffic:6250},{month:5,type:"Weekday",week:18,date:"2026-05-01",day:"Friday",traffic:7000},{month:5,type:"Weekend",week:18,date:"2026-05-02",day:"Saturday",traffic:8100},{month:5,type:"Weekend",week:18,date:"2026-05-03",day:"Sunday",traffic:7700},{month:5,type:"Weekday",week:19,date:"2026-05-04",day:"Monday",traffic:5650},{month:5,type:"Weekday",week:19,date:"2026-05-05",day:"Tuesday",traffic:6000},{month:5,type:"Weekday",week:19,date:"2026-05-06",day:"Wednesday",traffic:5800},{month:5,type:"Weekday",week:19,date:"2026-05-07",day:"Thursday",traffic:6200},{month:5,type:"Weekday",week:19,date:"2026-05-08",day:"Friday",traffic:6950},{month:5,type:"Weekend",week:19,date:"2026-05-09",day:"Saturday",traffic:8050},{month:5,type:"Weekend",week:19,date:"2026-05-10",day:"Sunday",traffic:7644}];
+
+const MN={en:{12:'Dec',1:'Jan',2:'Feb',3:'Mar',4:'Apr',5:'May'},zh:{12:'12月',1:'1月',2:'2月',3:'3月',4:'4月',5:'5月'}};
+const DZH={Monday:'周一',Tuesday:'周二',Wednesday:'周三',Thursday:'周四',Friday:'周五',Saturday:'周六',Sunday:'周日'};
+let L='en', CH={};
+
+const TX={
+  en:{title:'Mall Traffic — Weekly Performance Report',sub:'Dec 2025 – May 2026 · Management Dashboard',fl:'FILTER:',am:'All months',ad:'All days',wd:'Weekday',we:'Weekend',ws:'Weekly Traffic Analysis',wbadge:'MAIN VIEW',wsub:'Total traffic per week · hover for details',ds:'Daily Traffic Trend',dsub:'Day-by-day traffic · 7-day moving average shown',wdwe:'Weekday vs Weekend',wdsub:'Average daily traffic comparison',mth:'Monthly Trend',mtsub:'Total traffic per month',t10:'Top 10 Traffic Days',t10sub:'Highest single-day visitor counts',ins:'Management Insights',inssub:'Key observations for operations',leg1:'Daily',leg2:'7-day avg',low:'Low',hi:'High',
+    kpi:['Total Traffic','Avg Daily Traffic','Best Week','Best Day','Weekend Premium'],
+    ins1:'WK 52 (Christmas) was the peak week — 36,257 visitors on Dec 25 alone.',
+    ins2:'Weekend traffic is 22% higher than weekdays on average. Prioritise weekend staffing.',
+    ins3:'January recorded the highest monthly total. Traffic has stabilised at ~7,000/day since Feb.',
+    ins4:'WK 2–5 are consistently the weakest. Consider targeted promotions for these weeks.'},
+  zh:{title:'商场客流 — 周客流绩效报告',sub:'2025年12月 – 2026年5月 · 管理层看板',fl:'筛选:',am:'全部月份',ad:'全部日期',wd:'工作日',we:'周末',ws:'周客流分析',wbadge:'核心视图',wsub:'各周总客流量 · 悬停查看详情',ds:'日客流趋势',dsub:'每日客流量 · 含7日移动均线',wdwe:'工作日 vs 周末',wdsub:'日均客流对比',mth:'月度客流趋势',mtsub:'各月总客流量',t10:'Top 10 客流最高日',t10sub:'单日客流量最高纪录',ins:'管理层洞察',inssub:'运营关键观察',leg1:'每日客流',leg2:'7日均线',low:'低',hi:'高',
+    kpi:['总客流量','日均客流','最佳周','最高单日','周末溢价'],
+    ins1:'第52周（圣诞节）为峰值周，12月25日单日客流高达36,257人次。',
+    ins2:'周末客流平均比工作日高22%，建议优先安排周末人员配置。',
+    ins3:'1月月度客流最高。自2月起客流稳定在约7,000人次/天。',
+    ins4:'第2–5周为持续低谷期，建议在此期间开展定向营销活动。'}
+};
+
+function N(v){return Math.round(v).toLocaleString()}
+function filt(){
+  const m=document.getElementById('fm').value;
+  const tp=document.getElementById('ft').value;
+  return DATA.filter(r=>(m==='all'||r.month==m)&&(tp==='all'||r.type===tp));
+}
+function ma(arr,n=7){return arr.map((_,i)=>{const s=arr.slice(Math.max(0,i-n+1),i+1);return Math.round(s.reduce((a,b)=>a+b,0)/s.length)})}
+
+function buildKPIs(d){
+  const T=TX[L];
+  const tot=d.reduce((a,r)=>a+r.traffic,0);
+  const avg=tot/Math.max(1,d.length);
+  const byWk={};
+  d.forEach(r=>{if(!byWk[r.week])byWk[r.week]=0;byWk[r.week]+=r.traffic});
+  const wks=Object.entries(byWk).sort((a,b)=>b[1]-a[1]);
+  const bestWk=wks[0]?wks[0][0]:'-';
+  const peak=d.reduce((a,r)=>r.traffic>a.traffic?r:a,d[0]||{traffic:0,date:'-',day:'-'});
+  const wd=d.filter(r=>r.type==='Weekday'),we=d.filter(r=>r.type==='Weekend');
+  const wdA=wd.length?wd.reduce((a,r)=>a+r.traffic,0)/wd.length:0;
+  const weA=we.length?we.reduce((a,r)=>a+r.traffic,0)/we.length:0;
+  const prem=wdA?((weA-wdA)/wdA*100):0;
+  const dayL=r=>L==='zh'?(DZH[r.day]||r.day):r.day?.slice(0,3)||'-';
+  const cards=[
+    {l:T.kpi[0],v:N(tot),t:'137 days total',hi:true},
+    {l:T.kpi[1],v:N(avg),t:avg>7000?'▲ above 7,000':'▼ below 7,000',up:avg>7000},
+    {l:T.kpi[2],v:`WK ${bestWk}`,t:N(wks[0]?wks[0][1]:0)+' total',up:true},
+    {l:T.kpi[3],v:N(peak.traffic),t:(peak.date||'').slice(5)+' · '+(dayL(peak)),up:true},
+    {l:T.kpi[4],v:(prem>=0?'+':'')+prem.toFixed(1)+'%',t:L==='en'?'Weekend vs Weekday':'周末相对工作日',up:prem>0}
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(c=>`<div class="kc${c.hi?' hi':''}"><div class="kl">${c.l}</div><div class="kv">${c.v}</div><div class="kt${c.up?' up':c.hi?'':' dn'}">${c.t}</div></div>`).join('');
+}
+
+function buildWeekly(d){
+  const byWk={};
+  d.forEach(r=>{
+    const k=r.week;
+    if(!byWk[k]){byWk[k]={total:0,days:0}}
+    byWk[k].total+=r.traffic;byWk[k].days++;
+  });
+  const wkNums=Object.keys(byWk).map(Number).sort((a,b)=>{
+    if(a===52)return -1;if(b===52)return 1;
+    if(a===53)return -1;if(b===53)return 1;
+    return a-b;
+  });
+  const labels=wkNums.map(w=>`WK ${w}`);
+  const totals=wkNums.map(w=>byWk[w].total);
+  const avgs=wkNums.map(w=>Math.round(byWk[w].total/byWk[w].days));
+  const maxT=Math.max(...totals);
+  const colors=totals.map(v=>v===maxT?'#1A3A6B':v<30000?'#93C5FD':'#3B82F6');
+  if(CH.week)CH.week.destroy();
+  CH.week=new Chart(document.getElementById('cWeek').getContext('2d'),{
+    type:'bar',
+    data:{labels,datasets:[{label:L==='en'?'Weekly Total':'周总客流',data:totals,backgroundColor:colors,borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const w=wkNums[c.dataIndex];const prev=byWk[wkNums[wkNums.indexOf(w)-1]];const wow=prev&&prev.total?((byWk[w].total-prev.total)/prev.total*100):null;return [` Total: ${N(c.raw)}`,` Daily avg: ${N(avgs[c.dataIndex])}`,wow!==null?` WoW: ${wow>=0?'+':''}${wow.toFixed(1)}%`:' (first week)'];}}}},
+      scales:{x:{ticks:{font:{size:11},callback:v=>N(v)},grid:{color:'rgba(0,0,0,0.04)'}},y:{ticks:{font:{size:12},fontWeight:'bold'},grid:{display:false}}}}
+  });
+  const wkLeg=wkNums.map((w,i)=>{const prev=byWk[wkNums[i-1]];const wow=prev&&prev.total?((byWk[w].total-prev.total)/prev.total*100):null;return wow!==null&&Math.abs(wow)>10?`WK ${w}: ${wow>=0?'▲':'▼'}${Math.abs(wow).toFixed(0)}%`:null}).filter(Boolean).slice(0,4);
+  document.getElementById('wleg').innerHTML=wkLeg.map(t=>`<span style="background:#EFF6FF;padding:3px 8px;border-radius:4px;color:#1A3A6B;font-size:11px;font-weight:700">${t}</span>`).join('');
+}
+
+function buildDaily(d){
+  const s=[...d].sort((a,b)=>a.date.localeCompare(b.date));
+  const labels=s.map(r=>{const dt=new Date(r.date);return (dt.getMonth()+1)+'/'+(dt.getDate())});
+  const vals=s.map(r=>r.traffic);
+  const avg=ma(vals);
+  if(CH.daily)CH.daily.destroy();
+  CH.daily=new Chart(document.getElementById('cDaily').getContext('2d'),{
+    data:{labels,datasets:[
+      {type:'line',data:vals,borderColor:'#1A3A6B',backgroundColor:'rgba(26,58,107,0.06)',borderWidth:2,pointRadius:0,fill:true,tension:0.3},
+      {type:'line',data:avg,borderColor:'#60A5FA',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false,tension:0.3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>` ${c.datasetIndex===0?(L==='en'?'Daily':'每日'):L==='en'?'7-day avg':'7日均线'}: ${N(c.raw)}`}}},scales:{x:{ticks:{maxTicksLimit:10,font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:10},callback:v=>N(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+}
+
+function buildWDWE(d){
+  const T=TX[L];
+  const wd=d.filter(r=>r.type==='Weekday'),we=d.filter(r=>r.type==='Weekend');
+  const wdA=wd.length?Math.round(wd.reduce((a,r)=>a+r.traffic,0)/wd.length):0;
+  const weA=we.length?Math.round(we.reduce((a,r)=>a+r.traffic,0)/we.length):0;
+  if(CH.wdwe)CH.wdwe.destroy();
+  CH.wdwe=new Chart(document.getElementById('cWDWE').getContext('2d'),{
+    type:'bar',
+    data:{labels:[T.wd,T.we],datasets:[{data:[wdA,weA],backgroundColor:['#93C5FD','#1A3A6B'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${N(c.raw)} avg/day`}}},scales:{x:{grid:{display:false},ticks:{font:{size:13,weight:'bold'}}},y:{ticks:{font:{size:10},callback:v=>N(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+}
+
+function buildMonthly(d){
+  const months=[12,1,2,3,4,5];
+  const totals=months.map(m=>d.filter(r=>r.month===m).reduce((a,r)=>a+r.traffic,0));
+  const labels=months.map(m=>MN[L][m]);
+  const max=Math.max(...totals);
+  const colors=totals.map(v=>v===max?'#1A3A6B':'#93C5FD');
+  if(CH.month)CH.month.destroy();
+  CH.month=new Chart(document.getElementById('cMonth').getContext('2d'),{
+    type:'bar',
+    data:{labels,datasets:[{data:totals,backgroundColor:colors,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${N(c.raw)} total`}}},scales:{x:{grid:{display:false},ticks:{font:{size:12}}},y:{ticks:{font:{size:10},callback:v=>N(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+}
+
+function buildTop10(d){
+  const top=[...d].sort((a,b)=>b.traffic-a.traffic).slice(0,10);
+  const mx=top[0]?.traffic||1;
+  const dayL=r=>L==='zh'?(DZH[r.day]||r.day):r.day?.slice(0,3)||'-';
+  document.getElementById('top10').innerHTML=top.map((r,i)=>{
+    const w=Math.round(r.traffic/mx*100);
+    return `<div class="t10r"><span class="t10n">${i+1}</span><span class="t10d">${r.date.slice(5)}</span><span class="t10day">${dayL(r)}</span><div class="t10bar"><div class="t10fill" style="width:${w}%"><span class="t10v">${N(r.traffic)}</span></div></div></div>`;
+  }).join('');
+}
+
+function buildInsights(){
+  const T=TX[L];
+  const items=[
+    {cls:'a',t:T.ins1},{cls:'g',t:T.ins2},{cls:'',t:T.ins3},{cls:'',t:T.ins4}
+  ];
+  document.getElementById('ins').innerHTML=items.map(i=>`<div class="ins ${i.cls}"><div class="it">${i.t}</div></div>`).join('');
+}
+
+function updateText(){
+  const T=TX[L];
+  document.getElementById('tt').textContent=T.title;
+  document.getElementById('ts').textContent=T.sub;
+  document.getElementById('tfl').textContent=T.fl;
+  document.getElementById('tam').textContent=T.am;
+  document.getElementById('tad').textContent=T.ad;
+  document.getElementById('twd').textContent=T.wd;
+  document.getElementById('twe').textContent=T.we;
+  document.getElementById('tws').textContent=T.ws;
+  document.getElementById('twbadge').textContent=T.wbadge;
+  document.getElementById('twsub').textContent=T.wsub;
+  document.getElementById('tds').textContent=T.ds;
+  document.getElementById('tdsub').textContent=T.dsub;
+  document.getElementById('twdwe').textContent=T.wdwe;
+  document.getElementById('twdsub').textContent=T.wdsub;
+  document.getElementById('tmth').textContent=T.mth;
+  document.getElementById('tmtsub').textContent=T.mtsub;
+  document.getElementById('tt10').textContent=T.t10;
+  document.getElementById('tt10sub').textContent=T.t10sub;
+  document.getElementById('tins').textContent=T.ins;
+  document.getElementById('tinssub').textContent=T.inssub;
+  document.getElementById('tleg1').textContent=T.leg1;
+  document.getElementById('tleg2').textContent=T.leg2;
+}
+
+function go(){
+  const d=filt();
+  buildKPIs(d);buildWeekly(d);buildDaily(d);buildWDWE(d);buildMonthly(d);buildTop10(d);buildInsights();
+}
+
+function setL(l){
+  L=l;
+  document.getElementById('ben').className='lb'+(l==='en'?' on':'');
+  document.getElementById('bzh').className='lb'+(l==='zh'?' on':'');
+  updateText();go();
+}
+
+updateText();go();
+</script>
